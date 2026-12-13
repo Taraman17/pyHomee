@@ -1,12 +1,12 @@
 """Data model for Homees various data items."""
 
-from enum import IntEnum
-
-from collections.abc import Callable
-from typing import Any, Self, Type
 import logging
 import re
+from collections.abc import Callable
+from enum import IntEnum
+from typing import Any, Self
 from urllib.parse import unquote
+
 from .const import (
     AttributeBasedOn,
     AttributeChangedBy,
@@ -25,8 +25,19 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+TEXT_ATTRIBUTES = [
+    AttributeType.HARDWARE_REVISION,
+    AttributeType.FIRMWARE_REVISION,
+    AttributeType.SOFTWARE_REVISION,
+    AttributeType.SERIAL_NUMBER,
+    AttributeType.IP_ADDRESS,
+    AttributeType.HOST_NAME,
+    AttributeType.SOFTWARE_VERSION,
+    AttributeType.MESH_PARTNERS,
+]
 
-def log_unknown_value(enum_type: Type[IntEnum], value: int) -> None:
+
+def log_unknown_value(enum_type: type[IntEnum], value: int) -> None:
     """Log a warning if a value does not exist in an enum."""
     _LOGGER.warning(
         (
@@ -244,7 +255,7 @@ class HomeeAttribute(HomeeObject):
     @property
     def name(self) -> str:
         """The decoded name of the attribute."""
-        return unquote(self._data["name"])
+        return unquote(self._data.get("name", ""))
 
     @property
     def data(self) -> str:
@@ -269,7 +280,9 @@ class HomeeAttribute(HomeeObject):
 
     def get_value(self) -> float | str:
         """Get the current value or data of the attribute."""
-        # If the unit of the attribute is 'text', it is stored in .data
+        # Return data for attributes that are known to be text-based, or if the unit is "text".
+        if self.type in TEXT_ATTRIBUTES:
+            return self.data
         if self.unit == "text":
             return self.data
 
@@ -410,15 +423,20 @@ class HomeeNode(HomeeObject):
         )
 
     def get_attribute_by_type(
-        self, attribute_type: int, instance: int = 0
+        self, attribute_type: int, instance: int | None = None
     ) -> HomeeAttribute | None:
         """Find and return attribute by attributeType.
 
         If multiple attributes of the same type are present,
-        the instance number can be used to select the correct one."""
+        the first one will be returned. If instance is provided,
+        the instance number is used to select the corresponding one."""
         for a in self.attributes:
-            if a.type == attribute_type and a.instance == instance:
-                return a
+            if instance is None:
+                if a.type == attribute_type:
+                    return a
+            else:
+                if a.type == attribute_type and a.instance == instance:
+                    return a
 
         return None
 
@@ -516,37 +534,37 @@ class HomeeSettings(HomeeObject):
     @property
     def address(self) -> str:
         """Street set by user."""
-        return unquote(self._data["address"])
+        return unquote(self._data.get("address", ""))
 
     @property
     def city(self) -> str:
         """City set by user."""
-        return unquote(self._data["city"])
+        return unquote(self._data.get("city", ""))
 
     @property
     def zip(self) -> str:
         """Zip code set by user."""
-        return unquote(self._data["zip"])
+        return unquote(self._data.get("zip", ""))
 
     @property
     def state(self) -> str:
         """State set by user."""
-        return unquote(self._data["state"])
+        return unquote(self._data.get("state", ""))
 
     @property
     def latitude(self) -> float:
         """Latitude of set position of Homee."""
-        return float(self._data["latitude"])
+        return float(self._data.get("latitude", 0))
 
     @property
     def longitude(self) -> float:
         """Longitude of set position of Homee."""
-        return float(self._data["longitude"])
+        return float(self._data.get("longitude", 0))
 
     @property
     def country(self) -> str:
         """Country set by user."""
-        return unquote(self._data["country"])
+        return unquote(self._data.get("country", ""))
 
     @property
     def language(self) -> str:
@@ -590,7 +608,7 @@ class HomeeSettings(HomeeObject):
     @property
     def homee_name(self) -> str:
         """Decoded name of Homee."""
-        return unquote(self._data["homee_name"])
+        return unquote(self._data.get("homee_name", "homee"))
 
     @property
     def LastMissingCubeNotification(self) -> str:
@@ -606,7 +624,7 @@ class HomeeSettings(HomeeObject):
 
     @property
     def wlan_ssid(self) -> str:
-        return str(self._data["wlan_ssid"])
+        return str(self._data.get("wlan_ssid", ""))
 
     @property
     def wlan_mode(self) -> int:
@@ -627,11 +645,11 @@ class HomeeSettings(HomeeObject):
 
     @property
     def lan_ip_address(self) -> str:
-        return unquote(self._data["lan_ip_address"])
+        return unquote(self._data.get("lan_ip_address", ""))
 
     @property
     def available_ssids(self) -> list[str]:
-        return list(self._data["available_ssids"])
+        return list(self._data.get("available_ssids", []))
 
     @property
     def time(self) -> int:
