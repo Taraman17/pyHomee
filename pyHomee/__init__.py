@@ -668,7 +668,7 @@ class Homee:
             self.retries = 0
 
         # mock code
-        path = "/workspaces/temp/pymee/mock"
+        path = "./mock"
         loop = asyncio.get_running_loop()
         _LOGGER.info("Mocking devices")
 
