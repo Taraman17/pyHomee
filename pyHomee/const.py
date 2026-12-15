@@ -572,6 +572,7 @@ class AttributeType(IntEnum):
     CURRENT_MARKET_PRICE = 401
     MESH_CONNECTIONS = 402
     MESH_PARTNERS = 403
+    BISECUR_SIGNAL_STRENGTH = 411
 
 
 @unique
