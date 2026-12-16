@@ -668,7 +668,9 @@ class Homee:
             self.retries = 0
 
         # mock code
-        path = "./mock"
+        base = os.path.dirname(os.path.abspath(__file__))
+        path = os.path.join(base, "mock")
+
         loop = asyncio.get_running_loop()
         _LOGGER.info("Mocking devices")
 
