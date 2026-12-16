@@ -34,5 +34,8 @@ upload_to_release = true
 [tool.setuptools]
 include-package-data = false
 
+[tool.setuptools.package-data]
+pyHomee = ["mock/*.json"]
+
 [tool.setuptools.packages.find]
 exclude = ["tests*"]
