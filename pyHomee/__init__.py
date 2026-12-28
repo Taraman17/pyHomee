@@ -259,10 +259,10 @@ class Homee:
             await self._ws_on_message(msg)
         except websockets.exceptions.ConnectionClosedOK:
             return
-        except websockets.exceptions.ConnectionClosedError as e:
+        except websockets.exceptions.ConnectionClosedError:
             if not self.should_close:
                 self.connected = False
-                raise e
+                raise
 
     async def _ws_send_handler(
         self, ws: websockets.asyncio.client.ClientConnection
@@ -272,10 +272,10 @@ class Homee:
             msg = await self._message_queue.get()
             if self.connected and not self.should_close:
                 await ws.send(msg)
-        except websockets.exceptions.ConnectionClosed as e:
+        except websockets.exceptions.ConnectionClosed:
             if not self.should_close:
                 self.connected = False
-                raise e
+                raise
 
     async def _ws_on_open(self) -> None:
         """Websocket on_open callback."""
