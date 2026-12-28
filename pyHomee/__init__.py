@@ -353,7 +353,7 @@ class Homee:
         msg_type = None
 
         try:
-            msg_type = list(msg)[0]
+            msg_type = next(iter(msg))
         except TypeError as e:
             _LOGGER.info("Invalid message: %s", msg)
             await self.on_error(e)
