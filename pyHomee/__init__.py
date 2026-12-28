@@ -117,14 +117,14 @@ class Homee:
                     req_text = await req.text()
                 except (
                     aiohttp.client_exceptions.ClientError,
-                    asyncio.TimeoutError,
+                    TimeoutError,
                     UnicodeDecodeError,
                     LookupError,
                 ) as e:
                     raise HomeeAuthFailedException(
                         f"Failed to decode response: {e}"
                     ) from e
-        except asyncio.TimeoutError as e:
+        except TimeoutError as e:
             raise HomeeConnectionFailedException("Connection to Homee timed out") from e
         except aiohttp.client_exceptions.ClientError as e:
             raise HomeeConnectionFailedException("Could not connect to Homee") from e
