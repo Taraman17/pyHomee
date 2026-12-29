@@ -82,6 +82,7 @@ class Homee:
         self._nodes_listeners: list[
             Callable[[HomeeNode, bool], Coroutine[Any, Any, None]]
         ] = []
+        self._update_future: asyncio.Future[HomeeWarning] | None = None
 
     async def get_access_token(self) -> str:
         """Try asynchronously to get an access token from homee using username and password."""
@@ -428,6 +429,16 @@ class Homee:
                 self._update_or_create_homeegram(data)
         elif msg_type == "warning":
             await self._update_warning(msg["warning"])
+            if (
+                self._update_future is not None
+                and not self._update_future.done()
+                and self.warning.code in [
+                    WarningCode.UPDATE_AVAILABLE,
+                    WarningCode.NO_UPDATE_AVAILABLE,
+                    WarningCode.UPDATE_CHECK_FAILED,
+                ]
+            ):
+                self._update_future.set_result(self.warning)
         else:
             _LOGGER.debug(
                 "Unknown/Unsupported message type: %s.\nMessage: %s", msg_type, msg
@@ -595,6 +606,21 @@ class Homee:
             -1,
         )
         return self.homeegrams[index] if index != -1 else None
+
+    async def get_update(self) -> HomeeWarning:
+        """Return the update available status."""
+        _LOGGER.debug("Getting homee update status.")
+        if self._update_future is not None:
+            raise RuntimeError("An update request is already pending")
+
+        future = asyncio.get_running_loop().create_future()
+        self._update_future = future
+
+        try:
+            await self.send("GET:/update")
+            return await asyncio.wait_for(future, timeout=10)
+        finally:
+            self._update_future = None
 
     async def set_value(self, device_id: int, attribute_id: int, value: float) -> None:
         """Set the target value of an attribute of a device."""
