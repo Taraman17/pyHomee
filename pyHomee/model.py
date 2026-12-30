@@ -726,6 +726,10 @@ class HomeeWarningData:
         """Initialize warning data."""
         self._data = data
 
+    def __getattr__(self, name: str) -> Any:
+        """Return warning data fields dynamically."""
+        return self._data.get(name)
+
     @property
     def protocol(self) -> NodeProtocol | None:
         """Return the protocol, the warning originates from."""
@@ -753,12 +757,12 @@ class HomeeWarningData:
         return ""
 
     @property
-    def reason(self) -> str:
+    def reason(self) -> str | None:
         """Return the reason for the warning."""
         if "reason" in self._data:
             return unquote(self._data["reason"])
 
-        return ""
+        return None
 
 
 class HomeeWarning(HomeeObject):
