@@ -432,13 +432,16 @@ class Homee:
             if (
                 self._update_future is not None
                 and not self._update_future.done()
-                and self.warning.code in [
+                and self.warning.code
+                in [
                     WarningCode.UPDATE_AVAILABLE,
                     WarningCode.NO_UPDATE_AVAILABLE,
                     WarningCode.UPDATE_CHECK_FAILED,
                 ]
             ):
                 self._update_future.set_result(self.warning)
+        elif msg_type == "settings":
+            self._update_settings(msg["settings"])
         else:
             _LOGGER.debug(
                 "Unknown/Unsupported message type: %s.\nMessage: %s", msg_type, msg
@@ -557,6 +560,11 @@ class Homee:
             homeegram.set_data(data)
         else:
             self.homeegrams.append(HomeeGram(data))
+
+    async def _update_settings(self, data: dict) -> None:
+        """Set the settings to the latest received values."""
+        self.settings.set_data(data)
+        await self.on_settings()
 
     async def _update_warning(self, data: dict) -> None:
         """Set the warning to the latest one received."""
@@ -708,6 +716,9 @@ class Homee:
 
         The message is automatically parsed from json into a dictionary.
         """
+
+    async def on_settings(self) -> None:
+        """Execute, when a settings message is received."""
 
     async def on_warning(self) -> None:
         """Execute when a warning message is received."""
